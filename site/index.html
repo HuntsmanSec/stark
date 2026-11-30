@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S.T.A.R.K · Security Threat Assessment and Reputation Kit</title>
+  <meta name="description" content="Open-source OSINT case workspace and CLI for SOC and MSSP analysts: arrange logs, check indicators against 20 reputation sources including MISP, map MITRE ATT&CK and write the incident report.">
+  <meta property="og:title" content="S.T.A.R.K · Security Threat Assessment and Reputation Kit">
+  <meta property="og:description" content="Arrange logs, check indicators, map ATT&CK and write the report. Free and open source for Windows, macOS and Linux.">
+  <meta property="og:image" content="assets/logo-mark.svg">
+  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+  <script defer src="https://www.ship-or-die.com/hackathon/verify.js" data-site="57bb9f25155a6a7a63707af97836350285d0c8a3"></script>
+  <style>
+    :root {
+      --bg: #f8fafc; --bg2: #ffffff; --card: #ffffff; --line: #e2e8f0; --text: #0f172a; --muted: #475569; --faint: #64748b;
+      --accent: #2563eb; --accent2: #7c3aed; --chip: #eef2ff; --chip-text: #3730a3;
+      --warn-bg: #fffbeb; --warn-line: #fde68a; --warn-title: #92400e; --warn-text: #78350f; --warn-dot: #f59e0b;
+      --code: #0f172a; --code-text: #e2e8f0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0a0f1c; --bg2: #0d1426; --card: #111a2e; --line: #1f2a44; --text: #f1f5f9; --muted: #a8b3c7; --faint: #7c8aa5;
+        --accent: #60a5fa; --accent2: #a78bfa; --chip: #1d2b4f; --chip-text: #bfdbfe;
+        --warn-bg: #141210; --warn-line: #3a2a12; --warn-title: #fde68a; --warn-text: #bfb5a8; --warn-dot: #fbbf24;
+        --code: #060a14; --code-text: #e2e8f0;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header.top { position: sticky; top: 0; z-index: 5; backdrop-filter: blur(10px); background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 1px solid var(--line); }
+    header.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .16em; color: var(--text); }
+    .brand img { width: 30px; height: 30px; }
+    nav { margin-left: auto; display: flex; gap: 22px; font-size: 14.5px; }
+    nav a { color: var(--muted); }
+    .hero { position: relative; overflow: hidden; padding: 84px 0 64px; }
+    .hero::before { content: ""; position: absolute; inset: -40% -10% auto auto; width: 720px; height: 720px; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent2) 26%, transparent), transparent); pointer-events: none; }
+    .hero .wrap { position: relative; display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; align-items: center; }
+    .eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; color: var(--chip-text); background: var(--chip); border-radius: 999px; padding: 5px 12px; }
+    h1 { font-size: clamp(36px, 5.2vw, 58px); line-height: 1.06; letter-spacing: -.02em; margin: 18px 0 18px; }
+    h1 .grad { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { font-size: 19px; color: var(--muted); max-width: 620px; margin: 0 0 28px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; font-weight: 650; font-size: 15px; border: 1px solid var(--line); color: var(--text); background: var(--card); }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn.primary { color: #fff; border: 0; background: linear-gradient(90deg, #2563eb, #7c3aed); }
+    .btn svg { width: 18px; height: 18px; }
+    .hero-mark { justify-self: center; width: min(300px, 70vw); filter: drop-shadow(0 30px 60px rgba(76, 29, 149, .35)); }
+    .meta { margin-top: 20px; font-size: 13.5px; color: var(--faint); }
+    section { padding: 64px 0; }
+    section.alt { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    h2 { font-size: 32px; letter-spacing: -.01em; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 32px; max-width: 700px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; position: relative; overflow: hidden; }
+    .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, #3b82f6, #8b5cf6); }
+    .card h3 { display: flex; align-items: center; gap: 10px; font-size: 17px; margin: 0 0 8px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    .ico { width: 38px; height: 38px; border-radius: 10px; background: var(--chip); color: var(--chip-text); display: grid; place-items: center; flex: none; }
+    .ico svg { width: 20px; height: 20px; }
+    .misp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .misp .card ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14.5px; }
+    .limits { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 22px; padding: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 36px; }
+    .limits .item { display: grid; grid-template-columns: 26px 1fr; gap: 10px; }
+    .limits .n { width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--warn-dot) 22%, transparent); color: var(--warn-dot); font-size: 12px; font-weight: 700; display: grid; place-items: center; margin-top: 2px; }
+    .limits b { color: var(--warn-title); display: block; }
+    .limits span { color: var(--warn-text); font-size: 14.5px; }
+    .dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 26px; }
+    .dl a.card { color: var(--text); }
+    .dl a.card:hover { text-decoration: none; border-color: var(--accent); }
+    .dl small { color: var(--faint); display: block; margin-top: 4px; }
+    pre { background: var(--code); color: var(--code-text); border-radius: 14px; padding: 18px 20px; overflow-x: auto; font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 0; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .infographic { display: block; width: 100%; max-width: 900px; margin: 0 auto; border-radius: 22px; }
+    footer { padding: 36px 0 48px; color: var(--faint); font-size: 14px; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+    @media (max-width: 900px) {
+      .hero .wrap, .misp, .limits, .two { grid-template-columns: 1fr; }
+      .hero-mark { display: none; }
+      .grid, .dl { grid-template-columns: 1fr 1fr; }
+      nav { display: none; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 16px; }
+      .grid, .dl { grid-template-columns: 1fr; }
+      .hero { padding: 56px 0 40px; }
+      .limits { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#"><img src="assets/logo-mark.svg" alt="">S.T.A.R.K</a>
+      <nav>
+        <a href="#features">Features</a><a href="#misp">MISP</a><a href="#limits">Limits</a><a href="#download">Download</a>
+        <a href="https://github.com/HuntsmanSec/stark">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="wrap">
+        <div>
+          <span class="eyebrow">Free and open source · MIT</span>
+          <h1>From messy logs to a <span class="grad">clear incident report</span>.</h1>
+          <p class="lead">S.T.A.R.K is a case workspace and command-line toolkit for SOC and MSSP analysts. Arrange SIEM, EDR and firewall logs, check every indicator against 20 reputation sources including your own MISP, map MITRE ATT&amp;CK and write the report.</p>
+          <div class="cta">
+            <a class="btn primary" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 18v1a2 2 0 002 2h12a2 2 0 002-2v-1"/></svg>Download</a>
+            <a class="btn" href="https://github.com/HuntsmanSec/stark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 015 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0012 2z"/></svg>View on GitHub</a>
+          </div>
+          <p class="meta">Windows · macOS · Linux · Python 3.10+ · Your data stays on your machine</p>
+        </div>
+        <img class="hero-mark" src="assets/logo-mark.svg" alt="S.T.A.R.K logo">
+      </div>
+    </div>
+
+    <section class="alt" id="features">
+      <div class="wrap">
+        <h2>What it does</h2>
+        <p class="sub">One place for the whole triage loop, from raw alert evidence to the customer-ready write-up.</p>
+        <div class="grid">
+          <div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>20 reputation sources</h3><p>VirusTotal, AbuseIPDB, urlscan, abuse.ch, OTX, Shodan, GreyNoise, sandboxes and your own MISP, merged into one verdict per indicator.</p></div>
+          <div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="12" r="1.5"/></svg></span>Log Arranger</h3><p>Sentinel, Defender, Splunk, Elastic, CrowdStrike, firewalls, WAFs, Zeek and more become one UTC timeline. Logs are never stored.</p></div>
+          <div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M8 4l2 3M16 4l-2 3M3 13h4M17 13h4"/></svg></span>Finding analysis</h3><p>Brute force, password spraying, MFA fatigue, impossible travel, LOLBins, encoded PowerShell, C2 beaconing and typosquats.</p></div>
+          <div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>Automatic ATT&amp;CK mapping</h3><p>Techniques mapped from logs, indicators and threat intel, each with the evidence behind it. Remove what doesn't fit and it stays removed.</p></div>
+          <div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>SOC report writer</h3><p>Correlates past tickets, closures and pentest notes, then appends, closes or raises an incident with a defanged customer report.</p></div>
+          <div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></span>Team workspace</h3><p>Cases with severity, TLP, assignees and live updates, plus pentest notes, asset lookup and an activity log.</p></div>
+          <div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>Share and export</h3><p>STIX 2.1, send to MISP or MISP JSON, CSV, IRFlow Timeline, VESTIGEX sweeps and known-bad hash sets.</p></div>
+          <div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg></span>CLI and automation</h3><p>Bulk lookups, IOC extraction, timeline enrichment, JSON or JSONL output and exit codes for SOAR pipelines.</p></div>
+          <div class="card"><h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 00-14.7-4M4 4v4h4M4 13a8 8 0 0014.7 4M20 20v-4h-4"/></svg></span>Safe updates</h3><p>Data lives outside the app, with automatic backups before upgrades, <code>stark update</code>, and backup and restore.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="misp">
+      <div class="wrap">
+        <h2>Works with your MISP</h2>
+        <p class="sub">Connect the server address and an automation key once. S.T.A.R.K reads from it and writes back to it.</p>
+        <div class="misp">
+          <div class="card"><h3>Look indicators up</h3><p>Every investigation checks MISP alongside the other sources, with cautious verdicts:</p>
+            <ul><li>Flagged for detection in a High or Medium event: malicious</li><li>Flagged in a Low or Undefined event: suspicious</li><li>Warninglist hit or false-positive tag: harmless</li><li>Context only: unknown, with the events listed</li></ul></div>
+          <div class="card"><h3>Send a case back</h3><p>One click turns a case into a MISP event for your team to review:</p>
+            <ul><li>Unpublished and shared with your organisation only</li><li>Case TLP and ATT&amp;CK techniques as tags</li><li>Malicious and suspicious indicators flagged for detection</li><li>Sending again updates the same event, with no duplicates</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="limits">
+      <div class="wrap">
+        <h2>Know its limits</h2>
+        <p class="sub">What S.T.A.R.K doesn't do (yet), so nobody is surprised.</p>
+        <div class="limits">
+          <div class="item"><span class="n">1</span><div><b>Verdicts depend on your sources</b><span>Free tiers are slow (VirusTotal public: 4 lookups/min) and coverage varies. Unknown does not mean safe.</span></div></div>
+          <div class="item"><span class="n">2</span><div><b>Passive lookups only</b><span>Never detonates files or submits URLs. It finds existing sandbox and scan reports only.</span></div></div>
+          <div class="item"><span class="n">3</span><div><b>No live SIEM or EDR connection</b><span>Logs are pasted or uploaded as exports. There is no streaming ingestion or alert polling.</span></div></div>
+          <div class="item"><span class="n">4</span><div><b>Analysis needs an analyst</b><span>Findings and ATT&amp;CK mapping are rule-based. Review them before a report goes to a customer.</span></div></div>
+          <div class="item"><span class="n">5</span><div><b>Built for small teams</b><span>One SQLite database on one server. No SSO or LDAP, and no high availability.</span></div></div>
+          <div class="item"><span class="n">6</span><div><b>Lookups reach third parties</b><span>Every enabled source sees the indicators you check. Turn sources off for sensitive cases.</span></div></div>
+          <div class="item"><span class="n">7</span><div><b>Unsigned binaries for now</b><span>Windows SmartScreen and macOS Gatekeeper may warn until code signing is in place.</span></div></div>
+          <div class="item"><span class="n">8</span><div><b>MISP: one server per workspace</b><span>Events are sent unpublished for review. Sightings and feed sync aren't supported yet.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>Get S.T.A.R.K</h2>
+        <p class="sub">Download the program for your system and double-click it. Your browser opens the workspace. Accounts, API keys and cases stay on your computer.</p>
+        <div class="dl">
+          <a class="card" href="https://github.com/HuntsmanSec/stark/releases/latest/download/stark-windows-x64.exe"><h3>Windows</h3><p>stark-windows-x64.exe<small>Windows 10 or 11, 64-bit</small></p></a>
+          <a class="card" href="https://github.com/HuntsmanSec/stark/releases/latest/download/stark-macos-arm64"><h3>macOS</h3><p>stark-macos-arm64<small>Apple silicon</small></p></a>
+          <a class="card" href="https://github.com/HuntsmanSec/stark/releases/latest/download/stark-linux-x64"><h3>Linux</h3><p>stark-linux-x64<small>64-bit</small></p></a>
+        </div>
+        <div class="two">
+          <div><p class="sub" style="margin-bottom:10px">Or install with pip (Python 3.10+):</p>
+<pre>pipx install git+https://github.com/HuntsmanSec/stark.git
+stark            # opens the workspace</pre></div>
+          <div><p class="sub" style="margin-bottom:10px">Already installed? Update without losing data:</p>
+<pre>stark update     # backs up, then updates
+stark paths      # where your data lives</pre></div>
+        </div>
+        <p class="meta">Every download is listed with its SHA-256 checksum on the <a href="https://github.com/HuntsmanSec/stark/releases/latest">releases page</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>S.T.A.R.K by HuntsmanSec · MIT licence</span>
+      <span><a href="https://github.com/HuntsmanSec/stark">GitHub</a> · <a href="https://github.com/HuntsmanSec/stark/releases">Releases</a> · <a href="https://github.com/HuntsmanSec/stark/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/HuntsmanSec/stark/blob/main/SECURITY.md">Security</a></span>
+    </div>
+  </footer>
+</body>
+</html>
