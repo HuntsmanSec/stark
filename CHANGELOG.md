@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   malicious/suspicious indicators marked for IDS. Sending again updates the same event.
 - MISP event JSON export: case *Export → MISP event (JSON)* and `stark query -F misp`.
 - New logo (`docs/assets/`), used for the favicon and the workspace sidebar.
+- Project website (`site/`), published to GitHub Pages by the *Website* workflow.
 - **Safe updates.** The workspace database records its schema and app version. When a different
   S.T.A.R.K version opens it, a copy is saved to `<data folder>/backups` before anything is
   upgraded (the last 10 are kept). Accounts, API keys, cases and settings carry over to new
