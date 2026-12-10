@@ -162,7 +162,7 @@
           <div class="item"><span class="n">4</span><div><b>Analysis needs an analyst</b><span>Findings and ATT&amp;CK mapping are rule-based. Review them before a report goes to a customer.</span></div></div>
           <div class="item"><span class="n">5</span><div><b>Built for small teams</b><span>One SQLite database on one server. No SSO or LDAP, and no high availability.</span></div></div>
           <div class="item"><span class="n">6</span><div><b>Lookups reach third parties</b><span>Every enabled source sees the indicators you check. Turn sources off for sensitive cases.</span></div></div>
-          <div class="item"><span class="n">7</span><div><b>Unsigned binaries for now</b><span>Windows SmartScreen and macOS Gatekeeper may warn until code signing is in place.</span></div></div>
+          <div class="item"><span class="n">7</span><div><b>Not OS-signed yet</b><span>Every release is Sigstore-signed and checked by <code>stark update</code>, but Windows SmartScreen and macOS Gatekeeper may warn until Windows and Apple signing are in place.</span></div></div>
           <div class="item"><span class="n">8</span><div><b>MISP: one server per workspace</b><span>Events are sent unpublished for review. Sightings and feed sync aren't supported yet.</span></div></div>
         </div>
       </div>
@@ -185,7 +185,7 @@ stark            # opens the workspace</pre></div>
 <pre>stark update     # backs up, then updates
 stark paths      # where your data lives</pre></div>
         </div>
-        <p class="meta">Every download is listed with its SHA-256 checksum on the <a href="https://github.com/HuntsmanSec/stark/releases/latest">releases page</a>.</p>
+        <p class="meta">Every download is signed with Sigstore by the project's GitHub release workflow. Check one with <code>stark verify &lt;file&gt;</code> or <code>gh attestation verify &lt;file&gt; --repo HuntsmanSec/stark</code>; <code>stark update</code> checks automatically. <a href="https://github.com/HuntsmanSec/stark/blob/main/docs/code-signing-policy.md">Code signing policy</a></p>
       </div>
     </section>
   </main>
@@ -193,7 +193,7 @@ stark paths      # where your data lives</pre></div>
   <footer>
     <div class="wrap">
       <span>S.T.A.R.K by HuntsmanSec · MIT licence</span>
-      <span><a href="https://github.com/HuntsmanSec/stark">GitHub</a> · <a href="https://github.com/HuntsmanSec/stark/releases">Releases</a> · <a href="https://github.com/HuntsmanSec/stark/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/HuntsmanSec/stark/blob/main/SECURITY.md">Security</a></span>
+      <span><a href="https://github.com/HuntsmanSec/stark">GitHub</a> · <a href="https://github.com/HuntsmanSec/stark/releases">Releases</a> · <a href="https://github.com/HuntsmanSec/stark/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/HuntsmanSec/stark/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/HuntsmanSec/stark/blob/main/docs/code-signing-policy.md">Code signing policy</a></span>
     </div>
   </footer>
 </body>

@@ -478,13 +478,38 @@ def cmd_update(args) -> int:
     except Exception:  # noqa: BLE001 - backup is best effort here; the database also backs itself up on upgrade
         pass
     if kind == "binary":
-        exe = m.update_binary(rel)
+        try:
+            exe = m.update_binary(rel)
+        except RuntimeError as exc:
+            _err(str(exc))
+            return EXIT_ERROR
         print(f"[+] updated {exe} to {latest}. Start it again to use the new version.")
         return EXIT_OK
     code = m.update_pip(latest, pipx=kind == "pipx")
     if code == 0:
         print(f"[+] updated to {latest}. Restart the workspace to use the new version.")
     return EXIT_OK if code == 0 else EXIT_ERROR
+
+
+def cmd_verify(args) -> int:
+    from .provenance import METHOD_TEXT, ProvenanceError, verify_file
+    code = EXIT_OK
+    for f in args.files:
+        p = Path(f)
+        if not p.is_file():
+            _err(f"{f}: no such file")
+            code = EXIT_ERROR
+            continue
+        try:
+            res = verify_file(p, version=args.version, use_gh=not args.no_gh)
+        except ProvenanceError as exc:
+            print(f"[!] {p.name}: NOT VERIFIED - {exc}")
+            code = EXIT_ERROR
+            continue
+        print(f"[+] {p.name}: genuine S.T.A.R.K {res['release']} release file")
+        print(f"    sha256 {res['sha256']}")
+        print(f"    {METHOD_TEXT[res['method']]}")
+    return code
 
 
 # ------------------------------------------------------------------------ parser
@@ -585,6 +610,14 @@ def build_parser() -> argparse.ArgumentParser:
     u.add_argument("--check", action="store_true", help="only check and show how to update")
     u.add_argument("-y", "--yes", action="store_true", help="update without asking")
     u.set_defaults(func=cmd_update)
+
+    vf = sub.add_parser("verify", help="check that a downloaded S.T.A.R.K file is a signed, unmodified release",
+                        description="Check downloaded S.T.A.R.K files against the Sigstore-signed build record "
+                                    "that the release workflow stores on GitHub.")
+    vf.add_argument("files", nargs="+", help="downloaded files (programs, wheel, sdist, SHA256SUMS.txt)")
+    vf.add_argument("--version", help="require this release version, e.g. 0.5.1")
+    vf.add_argument("--no-gh", action="store_true", help="don't use the GitHub CLI for full signature checks")
+    vf.set_defaults(func=cmd_verify)
 
     v = sub.add_parser("version", help="print version")
     v.set_defaults(func=lambda a: print(BANNER.format(v=__version__)) or EXIT_OK)

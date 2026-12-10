@@ -107,6 +107,11 @@ python -m pip install .
 **Standalone binary:** download `stark-<os>` from the
 [latest release](https://github.com/HuntsmanSec/stark/releases/latest). No Python needed.
 
+Every release file is signed with Sigstore by this repository's release workflow. Check a
+download with `stark verify stark-windows-x64.exe` (any installed S.T.A.R.K works) or
+`gh attestation verify stark-windows-x64.exe --repo HuntsmanSec/stark`. `stark update` runs
+this check automatically. See the [code signing policy](docs/code-signing-policy.md).
+
 **Docker:**
 
 ```bash
@@ -295,6 +300,12 @@ documented in [docs/providers.md](docs/providers.md). Always confirm a verdict b
 STARK only does **passive lookups**. It never submits files or URLs for scanning, so nothing you
 look up gets published to public scan feeds. Your queries still reach every source you enable, so
 disable the ones you don't want with `stark config disable <provider>` or `-x`.
+
+## Code signing policy
+
+Release files are built and signed only by GitHub Actions from this repository. Details, team
+roles and the privacy policy: [docs/code-signing-policy.md](docs/code-signing-policy.md).
+Maintainer setup for Windows and macOS signing: [docs/signing.md](docs/signing.md).
 
 ## Versioning
 

@@ -5,12 +5,15 @@ on:
     tags: ["v*.*.*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   binaries:
     name: Build ${{ matrix.asset }}
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      actions: read  # SignPath reads the unsigned build artifact
     strategy:
       matrix:
         include:
@@ -20,19 +23,97 @@ jobs:
             asset: stark-windows-x64.exe
           - os: macos-latest
             asset: stark-macos-arm64
+    env:
+      # Code signing switches on by itself once these secrets exist (see docs/signing.md).
+      MACOS_SIGN: ${{ secrets.MACOS_CERTIFICATE_P12 != '' && matrix.os == 'macos-latest' }}
+      WINDOWS_SIGN: ${{ secrets.SIGNPATH_API_TOKEN != '' && matrix.os == 'windows-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python -m pip install . pyinstaller
-      - shell: bash
-        run: pyinstaller --onefile --name stark --add-data "stark/web/static${{ runner.os == 'Windows' && ';' || ':' }}stark/web/static" --paths . --collect-submodules stark scripts/stark_entry.py
+
+      - name: Import the Developer ID certificate (macOS)
+        if: env.MACOS_SIGN == 'true'
+        env:
+          P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          KC="$RUNNER_TEMP/signing.keychain-db"; KC_PW="$(openssl rand -hex 24)"
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KC_PW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KC_PW" "$KC"
+          security import "$RUNNER_TEMP/cert.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KC_PW" "$KC"
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/cert.p12"
+
+      - name: Build
+        shell: bash
+        env:
+          SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+        run: |
+          SEP="${{ runner.os == 'Windows' && ';' || ':' }}"
+          EXTRA=()
+          if [ "$MACOS_SIGN" = "true" ]; then
+            EXTRA=(--codesign-identity "$SIGN_IDENTITY" --osx-entitlements-file packaging/macos/entitlements.plist)
+          fi
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            python scripts/win_version_info.py > version_info.txt   # product name/version shown in Properties
+            EXTRA=(--version-file version_info.txt)
+          fi
+          pyinstaller --onefile --name stark --add-data "stark/web/static${SEP}stark/web/static" --paths . \
+            --collect-submodules stark "${EXTRA[@]}" scripts/stark_entry.py
+
       - name: Rename artifact
         shell: bash
         run: |
           if [ -f dist/stark.exe ]; then mv dist/stark.exe "dist/${{ matrix.asset }}"; else mv dist/stark "dist/${{ matrix.asset }}"; fi
           "dist/${{ matrix.asset }}" --version
+
+      - name: Notarize (macOS)
+        if: env.MACOS_SIGN == 'true'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          codesign --verify --strict --verbose=2 "dist/${{ matrix.asset }}"
+          ditto -c -k --keepParent "dist/${{ matrix.asset }}" "$RUNNER_TEMP/notarize.zip"
+          xcrun notarytool submit "$RUNNER_TEMP/notarize.zip" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" \
+            --password "$APPLE_APP_PASSWORD" --wait
+
+      - name: Upload unsigned build for SignPath (Windows)
+        if: env.WINDOWS_SIGN == 'true'
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+
+      - name: Sign with SignPath (Windows)
+        if: env.WINDOWS_SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'stark' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY || 'release-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Use the signed file (Windows)
+        if: env.WINDOWS_SIGN == 'true'
+        shell: pwsh
+        run: |
+          Move-Item -Force "signed/${{ matrix.asset }}" "dist/${{ matrix.asset }}"
+          $sig = Get-AuthenticodeSignature "dist/${{ matrix.asset }}"
+          if ($sig.Status -ne 'Valid') { throw "Authenticode signature is $($sig.Status)" }
+          & "dist/${{ matrix.asset }}" --version
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.asset }}
@@ -41,6 +122,10 @@ jobs:
   release:
     needs: binaries
     runs-on: ubuntu-latest
+    permissions:
+      contents: write      # create the GitHub release
+      id-token: write      # Sigstore keyless signing
+      attestations: write  # store the signed build record on GitHub
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -54,15 +139,36 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: bins
+          pattern: stark-*
           merge-multiple: true
       - name: Checksums
         run: |
           cp dist/* bins/
-          cd bins && sha256sum * > SHA256SUMS.txt
+          cd bins && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Sign build provenance (Sigstore)
+        id: attest
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: bins/*
+      - name: Attach the signature bundle
+        run: cp "${{ steps.attest.outputs.bundle-path }}" bins/stark-provenance.sigstore.json
       - name: Release notes from CHANGELOG
         run: |
           V="${GITHUB_REF_NAME#v}"
           awk -v v="$V" '/^## \[/{p=($0 ~ "\\[" v "\\]")} p' CHANGELOG.md | tail -n +2 > notes.md
+          cat >> notes.md <<'EOF'
+
+          ### Verify your download
+          Every file is signed with Sigstore by this repository's release workflow. With the GitHub CLI:
+
+          ```bash
+          gh attestation verify stark-linux-x64 --repo HuntsmanSec/stark
+          ```
+
+          Offline: download `stark-provenance.sigstore.json` and add `--bundle stark-provenance.sigstore.json`.
+          `stark update` checks this automatically. SHA-256 checksums are in `SHA256SUMS.txt`.
+          [Code signing policy](https://github.com/HuntsmanSec/stark/blob/main/docs/code-signing-policy.md)
+          EOF
       - uses: softprops/action-gh-release@v2
         with:
           name: S.T.A.R.K ${{ github.ref_name }}

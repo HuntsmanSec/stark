@@ -17,7 +17,7 @@
 <text x="164" y="98" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="52" font-weight="800" fill="#f8fafc" text-anchor="start" letter-spacing="8" opacity="1">S.T.A.R.K</text>
 <text x="166" y="130" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#94a3b8" text-anchor="start" letter-spacing="1" opacity="1">Security Threat Assessment and Reputation Kit</text>
 <rect x="1012" y="70" width="132" height="34" rx="17" fill="#1e293b" stroke="#334155"/>
-<text x="1078.0" y="92" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#cbd5e1" text-anchor="middle" letter-spacing="0" opacity="1">v0.5.0 · MIT</text>
+<text x="1078.0" y="92" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#cbd5e1" text-anchor="middle" letter-spacing="0" opacity="1">v0.5.1 · MIT</text>
 <text x="56" y="196" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#cbd5e1" text-anchor="start" letter-spacing="0" opacity="1">An open-source OSINT case workspace and command-line toolkit for SOC and MSSP analysts: arrange</text>
 <text x="56" y="224" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#cbd5e1" text-anchor="start" letter-spacing="0" opacity="1">messy logs, check indicators, map ATT&amp;CK and write the report, on Windows, macOS and Linux.</text>
 <text x="56" y="278" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#93c5fd" text-anchor="start" letter-spacing="3" opacity="1">WHAT IT DOES</text>
@@ -133,9 +133,9 @@
 <text x="641.0" y="1219" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#bfb5a8" text-anchor="start" letter-spacing="0" opacity="1">off for sensitive cases.</text>
 <circle cx="93.0" cy="1269" r="9" fill="#3b2a0c"/>
 <text x="93.0" y="1274" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24" text-anchor="middle" letter-spacing="0" opacity="1">7</text>
-<text x="114.0" y="1275" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fde68a" text-anchor="start" letter-spacing="0" opacity="1">Unsigned binaries for now</text>
-<text x="114.0" y="1302" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#bfb5a8" text-anchor="start" letter-spacing="0" opacity="1">Windows SmartScreen and macOS Gatekeeper may warn until code</text>
-<text x="114.0" y="1323" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#bfb5a8" text-anchor="start" letter-spacing="0" opacity="1">signing is in place.</text>
+<text x="114.0" y="1275" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fde68a" text-anchor="start" letter-spacing="0" opacity="1">Not OS-signed yet</text>
+<text x="114.0" y="1302" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#bfb5a8" text-anchor="start" letter-spacing="0" opacity="1">Releases are Sigstore-signed, but SmartScreen and Gatekeeper may</text>
+<text x="114.0" y="1323" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#bfb5a8" text-anchor="start" letter-spacing="0" opacity="1">warn until Windows and Apple signing land.</text>
 <circle cx="620.0" cy="1269" r="9" fill="#3b2a0c"/>
 <text x="620.0" y="1274" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24" text-anchor="middle" letter-spacing="0" opacity="1">8</text>
 <text x="641.0" y="1275" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#fde68a" text-anchor="start" letter-spacing="0" opacity="1">MISP: one server per workspace</text>

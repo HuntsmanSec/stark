@@ -36,7 +36,7 @@ LIMITS = [
     ("Analysis needs an analyst", "Findings and ATT&CK mapping are rule-based. Review them before a report goes to a customer."),
     ("Built for small teams", "One SQLite database on one server. No SSO or LDAP, and no high availability."),
     ("Lookups reach third parties", "Every enabled source sees the indicators you check. Turn sources off for sensitive cases."),
-    ("Unsigned binaries for now", "Windows SmartScreen and macOS Gatekeeper may warn until code signing is in place."),
+    ("Not OS-signed yet", "Releases are Sigstore-signed, but SmartScreen and Gatekeeper may warn until Windows and Apple signing land."),
     ("MISP: one server per workspace", "Events are sent unpublished for review. Sightings and feed sync aren't supported yet."),
 ]
 
