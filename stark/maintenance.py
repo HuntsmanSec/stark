@@ -296,7 +296,8 @@ def _sha256(p: Path) -> str:
 
 
 def update_binary(rel: Dict[str, Any], log=print) -> Path:
-    """Download the release binary for this platform, verify its checksum and swap it in."""
+    """Download the release binary for this platform, verify its checksum and its signed build
+    record (Sigstore, from this project's release workflow), then swap it in."""
     import requests
     name = binary_asset_name()
     if not name or name not in rel["assets"]:
@@ -319,6 +320,13 @@ def update_binary(rel: Dict[str, Any], log=print) -> Path:
     if _sha256(new) != expected.lower():
         new.unlink(missing_ok=True)
         raise RuntimeError("Checksum mismatch: the download was discarded and nothing was changed")
+    from .provenance import METHOD_TEXT, ProvenanceError, verify_file
+    try:
+        res = verify_file(new, version=rel["version"], digest=expected.lower())
+    except ProvenanceError as exc:
+        new.unlink(missing_ok=True)
+        raise RuntimeError(f"Signature check failed: {exc}. The download was discarded and nothing was changed.") from None
+    log(f"[+] signed by the S.T.A.R.K release workflow for {res['release']}: {METHOD_TEXT[res['method']]}")
     if os.name != "nt":
         os.chmod(new, 0o755)
     old = exe.with_name(exe.name + ".old")

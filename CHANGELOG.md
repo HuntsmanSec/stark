@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-10
+
+### Added
+- **Signed releases.** Every release file (programs, pip packages, `SHA256SUMS.txt`) is signed with
+  Sigstore build provenance by the release workflow, and `stark-provenance.sigstore.json` is
+  attached to each release for offline checks.
+- `stark verify FILE...`: checks that a download is an unmodified S.T.A.R.K release file signed by
+  this repository's release workflow. With the GitHub CLI signed in, it also verifies the Sigstore
+  signature, certificate and transparency log entry.
+- Windows and macOS code signing steps in the release workflow (SignPath and Apple Developer ID
+  with notarization), off until their secrets are added. See `docs/signing.md`.
+- [Code signing policy](docs/code-signing-policy.md) with team roles, privacy policy and
+  uninstall steps.
+- The Windows program now carries its product name and version (File → Properties → Details).
+
+### Changed
+- `stark update` installs a new program only if it also has a signed build record from the release
+  workflow for that release tag, not just a matching SHA-256. Releases before 0.5.1 are unsigned.
+
 ## [0.5.0] - 2026-11-23
 
 ### Added
@@ -186,7 +205,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Per-source rate limiting, a SQLite result cache, proxy support, `--fail-on` exit codes.
 - CI on Windows, macOS and Linux, and standalone release binaries.
 
-[Unreleased]: https://github.com/HuntsmanSec/stark/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/HuntsmanSec/stark/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/HuntsmanSec/stark/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/HuntsmanSec/stark/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/HuntsmanSec/stark/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/HuntsmanSec/stark/compare/v0.3.0...v0.3.1
